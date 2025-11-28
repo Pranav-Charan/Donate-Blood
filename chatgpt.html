@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn JS, HTML, CSS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: black;
+      color: greenyellow;
+    }
+
+    h1 {
+      color: pink;
+    }
+
+    button {
+      padding: 10px 20px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    #output {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Learn JavaScript, HTML, and CSS</h1>
+  <p>Click the button below to see JavaScript in action:</p>
+  <button onclick="showMessage()">Click Me!</button>
+
+  <p id="output"></p>
+
+  <script>
+    function showMessage() {
+      const output = document.getElementById('output');
+      output.textContent = 'Hello! You just learned your first JS function!';
+      output.style.color = '#e74c3c';
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodLife - Donate Blood, Save a Life</title>
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load lucide-react icons (optional, but useful for modern design) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom styles for the Inter font and smooth scrolling */
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #fefefe;
+        }
+        .hero-bg {
+            background-image: url('https://placehold.co/1200x600/f87171/ffffff?text=Give+Blood%2C+Give+Life');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+    <script>
+        // Tailwind Configuration for custom colors and font
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'blood-red': '#E53935',
+                        'blood-light': '#FFCDD2',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+        
+        // JavaScript for mobile menu toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // JavaScript for smooth scrolling
+        function smoothScroll(targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80, // Offset for fixed header
+                    behavior: 'smooth'
+                });
+                // Close menu after clicking on a link (mobile only)
+                document.getElementById('mobile-menu').classList.add('hidden');
+            }
+        }
+
+        // JavaScript for simulating the search
+        function searchCenters() {
+            const location = document.getElementById('location-input').value;
+            const bloodType = document.getElementById('blood-type-select').value;
+            const resultsDiv = document.getElementById('search-results');
+            const messageBox = document.getElementById('message-box');
+
+            resultsDiv.innerHTML = '';
+            messageBox.innerHTML = '';
+
+            if (location.trim() === '') {
+                messageBox.innerHTML = '<div class="p-3 bg-yellow-100 text-yellow-800 rounded-lg">Please enter a location to search.</div>';
+                return;
+            }
+
+            const mockResults = [
+                { name: 'City Central Blood Bank', distance: '3.5 mi', address: '123 Main St, ' + location },
+                { name: 'Community Donor Center', distance: '5.1 mi', address: '45 Oak Ave, ' + location },
+                { name: 'St. Jude Hospital Drive', distance: '9.2 mi', address: '789 Elm Rd, ' + location }
+            ];
+
+            const resultsHtml = mockResults.map(result => `
+                <div class="p-4 bg-white shadow-lg rounded-xl border border-blood-light flex flex-col md:flex-row justify-between items-start md:items-center space-y-2 md:space-y-0">
+                    <div>
+                        <h3 class="text-xl font-semibold text-blood-red">${result.name}</h3>
+                        <p class="text-gray-600">${result.address}</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-lg font-medium text-gray-700">${result.distance} Away</span>
+                        <button class="px-4 py-2 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 shadow-md">
+                            Schedule Now
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            resultsDiv.innerHTML = `<h3 class="text-2xl font-bold text-gray-800 mb-4">Results near ${location} for type ${bloodType}:</h3>` +
+                                   `<div class="space-y-4">${resultsHtml}</div>`;
+        }
+    </script>
+</head>
+
+<body class="text-gray-800 antialiased">
+
+    <!-- Header / Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg border-b border-blood-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="text-2xl font-extrabold text-blood-red flex items-center">
+                    <span class="w-8 h-8 mr-2" data-lucide="droplet"></span>
+                    BloodLife
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8 font-semibold">
+                    <a href="javascript:void(0)" onclick="smoothScroll('home')" class="text-gray-600 hover:text-blood-red transition duration-150">Home</a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('process')" class="text-gray-600 hover:text-blood-red transition duration-150">Process</a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('eligibility')" class="text-gray-600 hover:text-blood-red transition duration-150">Eligibility</a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="text-gray-600 hover:text-blood-red transition duration-150">Find a Center</a>
+                </nav>
+
+                <!-- CTA Button -->
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="hidden md:block px-4 py-2 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 shadow-lg shadow-blood-light/50">
+                    Donate Today
+                </a>
+
+                <!-- Mobile Menu Button -->
+                <button type="button" onclick="toggleMenu()" class="md:hidden text-gray-500 hover:text-blood-red focus:outline-none focus:ring-2 focus:ring-blood-red rounded-md p-2">
+                    <span class="w-6 h-6" data-lucide="menu"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-blood-light">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col items-center">
+                <a href="javascript:void(0)" onclick="smoothScroll('home')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Home</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('process')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Process</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('eligibility')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Eligibility</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Find a Center</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="mt-2 w-1/2 px-4 py-2 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 text-center">
+                    Donate Now
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-bg py-24 sm:py-32 lg:py-40 bg-blood-red/80 relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-6 drop-shadow-lg">
+                    Your <span>Donation</span> is a <span class="text-yellow-300">Lifeline.</span>
+                </h1>
+                <p class="text-xl sm:text-2xl text-white font-light mb-10 max-w-3xl mx-auto drop-shadow-md">
+                    Every minute, someone needs blood. Join the movement and make an immediate impact on lives in your community.
+                </p>
+                <div class="flex justify-center space-x-4">
+                    <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="px-8 py-4 bg-white text-blood-red font-extrabold text-lg rounded-full shadow-2xl hover:bg-gray-100 transform hover:scale-105 transition duration-300 ease-in-out">
+                        Find a Donor Center
+                    </a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('process')" class="hidden sm:inline-block px-8 py-4 bg-transparent border-2 border-white text-white font-bold text-lg rounded-full shadow-2xl hover:bg-white hover:text-blood-red transform hover:scale-105 transition duration-300 ease-in-out">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+            <!-- Background overlay for contrast -->
+            <div class="absolute inset-0 bg-blood-red opacity-60"></div>
+        </section>
+
+        <!-- Why Donate Section -->
+        <section class="py-16 sm:py-24 bg-blood-light" id="process">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-4">The Impact of Your Gift</h2>
+                <p class="text-xl text-gray-600 mb-12 max-w-4xl mx-auto">
+                    A single pint of blood can save up to three lives. Discover how easy it is to be a hero.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Card 1 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border-t-4 border-blood-red">
+                        <div class="w-12 h-12 text-blood-red mx-auto mb-4" data-lucide="heart"></div>
+                        <h3 class="text-xl font-bold mb-3 text-blood-red">Save Lives</h3>
+                        <p class="text-gray-600">Blood is essential for surgeries, trauma care, and treating chronic illnesses like sickle cell anemia.</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border-t-4 border-blood-red">
+                        <div class="w-12 h-12 text-blood-red mx-auto mb-4" data-lucide="check-circle"></div>
+                        <h3 class="text-xl font-bold mb-3 text-blood-red">Simple Process</h3>
+                        <p class="text-gray-600">The entire process, from registration to post-donation refreshments, typically takes less than an hour.</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border-t-4 border-blood-red">
+                        <div class="w-12 h-12 text-blood-red mx-auto mb-4" data-lucide="refresh-cw"></div>
+                        <h3 class="text-xl font-bold mb-3 text-blood-red">Fast Recovery</h3>
+                        <p class="text-gray-600">Your body quickly replaces the donated blood volume. You'll feel great knowing you helped.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Donor Eligibility Section -->
+        <section class="py-16 sm:py-24" id="eligibility">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+                    <div class="mb-10 lg:mb-0">
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-blood-red mb-4">Are You Eligible to Donate?</h2>
+                        <p class="text-xl text-gray-600 mb-8">
+                            Most healthy people are eligible to donate. Check the basic requirements below, but always consult with a donor specialist.
+                        </p>
+                        <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="inline-block px-6 py-3 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 shadow-md">
+                            Check Local Requirements
+                        </a>
+                    </div>
+                    
+                    <!-- Eligibility List -->
+                    <div class="bg-white p-8 rounded-2xl shadow-2xl space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <span class="w-6 h-6 flex-shrink-0 text-green-500 mt-1" data-lucide="user-check"></span>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Age & Weight</h4>
+                                <p class="text-gray-600">You must be at least 16 years old (with parental consent in some areas) and weigh at least 110 lbs (50 kg).</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4">
+                            <span class="w-6 h-6 flex-shrink-0 text-green-500 mt-1" data-lucide="heart-pulse"></span>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Good Health</h4>
+                                <p class="text-gray-600">You must feel generally well, be free from cold or flu symptoms, and have a non-low hemoglobin level.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <span class="w-6 h-6 flex-shrink-0 text-green-500 mt-1" data-lucide="calendar"></span>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Time Between Donations</h4>
+                                <p class="text-gray-600">Whole blood donors must wait a minimum of 56 days between donations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Find a Center Section (Main CTA) -->
+        <section class="py-16 sm:py-24 bg-gray-50 border-t border-blood-light" id="centers">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-4">Find a Donor Center Near You</h2>
+                <p class="text-xl text-gray-600 mb-10">
+                    Enter your location to instantly find available donation centers and schedule your appointment.
+                </p>
+
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-2xl border-2 border-blood-red/30">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <!-- Location Input -->
+                        <input type="text" id="location-input" placeholder="Enter Zip Code or City" class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blood-red focus:border-blood-red transition" />
+                        
+                        <!-- Blood Type Select -->
+                        <select id="blood-type-select" class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blood-red focus:border-blood-red transition">
+                            <option value="All">All Blood Types</option>
+                            <option value="O+">O+ (Most Common)</option>
+                            <option value="O-">O- (Universal Donor)</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB- (Universal Recipient)</option>
+                        </select>
+
+                        <!-- Search Button -->
+                        <button onclick="searchCenters()" class="w-full p-4 bg-blood-red text-white font-extrabold rounded-xl hover:bg-red-700 transition duration-300 shadow-lg transform hover:scale-[1.01]">
+                            Search Centers
+                        </button>
+                    </div>
+                    
+                    <!-- Message Box for Feedback -->
+                    <div id="message-box" class="mb-4 text-left"></div>
+
+                    <!-- Search Results -->
+                    <div id="search-results" class="mt-8 text-left space-y-4">
+                        <!-- Results will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CTA Banner -->
+        <section class="bg-blood-red py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-white mb-4 md:mb-0">
+                    Ready to make a difference? Schedule your appointment now.
+                </h3>
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="px-8 py-3 bg-white text-blood-red font-extrabold rounded-full shadow-lg hover:bg-gray-100 transition duration-300 transform hover:scale-105">
+                    Find Appointment
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            
+            <!-- Logo/Mission -->
+            <div class="col-span-2 md:col-span-1">
+                <a href="#" class="text-xl font-extrabold text-blood-red flex items-center mb-4">
+                    <span class="w-6 h-6 mr-2" data-lucide="droplet"></span>
+                    BloodLife
+                </a>
+                <p class="text-gray-400 text-sm">Dedicated to connecting life-saving donors with those in need.</p>
+            </div>
+
+            <!-- Quick Links -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-blood-light">Quick Links</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="javascript:void(0)" onclick="smoothScroll('centers')" class="hover:text-white transition">Donate</a></li>
+                    <li><a href="javascript:void(0)" onclick="smoothScroll('eligibility')" class="hover:text-white transition">Eligibility Quiz</a></li>
+                    <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+                    <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-blood-light">Contact Us</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li class="flex items-center"><span class="w-4 h-4 mr-2" data-lucide="mail"></span> info@bloodlife.org</li>
+                    <li class="flex items-center"><span class="w-4 h-4 mr-2" data-lucide="phone"></span> (800) 555-BLOOD</li>
+                    <li class="flex items-center"><span class="w-4 h-4 mr-2" data-lucide="map-pin"></span> 1 Donor Way, Health City</li>
+                </ul>
+            </div>
+
+            <!-- Social/Newsletter (Placeholder) -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-blood-light">Stay Connected</h4>
+                <p class="text-gray-400 text-sm mb-4">Follow us on social media for updates and drives.</p>
+                <div class="flex space-x-3 text-white">
+                    <a href="#" class="hover:text-blood-red transition"><span class="w-6 h-6" data-lucide="facebook"></span></a>
+                    <a href="#" class="hover:text-blood-red transition"><span class="w-6 h-6" data-lucide="instagram"></span></a>
+                    <a href="#" class="hover:text-blood-red transition"><span class="w-6 h-6" data-lucide="twitter"></span></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 border-t border-gray-700 pt-8 text-center text-sm text-gray-500">
+            &copy; 2024 BloodLife Organization. All rights reserved.
+        </div>
+    </footer>
+    
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodLife - Donate Blood, Save a Life</title>
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load lucide-react icons (optional, but useful for modern design) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom styles for the Inter font and smooth scrolling */
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #fefefe;
+        }
+        .hero-bg {
+            background-image: url('https://placehold.co/1200x600/f87171/ffffff?text=Give+Blood%2C+Give+Life');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+    <script>
+        // Tailwind Configuration for custom colors and font
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'blood-red': '#E53935',
+                        'blood-light': '#FFCDD2',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+        
+        // JavaScript for mobile menu toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // JavaScript for smooth scrolling
+        function smoothScroll(targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80, // Offset for fixed header
+                    behavior: 'smooth'
+                });
+                // Close menu after clicking on a link (mobile only)
+                document.getElementById('mobile-menu').classList.add('hidden');
+            }
+        }
+
+        // JavaScript for simulating the search
+        function searchCenters() {
+            const location = document.getElementById('location-input').value;
+            const bloodType = document.getElementById('blood-type-select').value;
+            const resultsDiv = document.getElementById('search-results');
+            const messageBox = document.getElementById('message-box');
+
+            resultsDiv.innerHTML = '';
+            messageBox.innerHTML = '';
+
+            if (location.trim() === '') {
+                messageBox.innerHTML = '<div class="p-3 bg-yellow-100 text-yellow-800 rounded-lg">Please enter a location to search.</div>';
+                return;
+            }
+
+            const mockResults = [
+                { name: 'City Central Blood Bank', distance: '3.5 mi', address: '123 Main St, ' + location },
+                { name: 'Community Donor Center', distance: '5.1 mi', address: '45 Oak Ave, ' + location },
+                { name: 'St. Jude Hospital Drive', distance: '9.2 mi', address: '789 Elm Rd, ' + location }
+            ];
+
+            const resultsHtml = mockResults.map(result => `
+                <div class="p-4 bg-white shadow-lg rounded-xl border border-blood-light flex flex-col md:flex-row justify-between items-start md:items-center space-y-2 md:space-y-0">
+                    <div>
+                        <h3 class="text-xl font-semibold text-blood-red">${result.name}</h3>
+                        <p class="text-gray-600">${result.address}</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-lg font-medium text-gray-700">${result.distance} Away</span>
+                        <button class="px-4 py-2 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 shadow-md">
+                            Schedule Now
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            resultsDiv.innerHTML = `<h3 class="text-2xl font-bold text-gray-800 mb-4">Results near ${location} for type ${bloodType}:</h3>` +
+                                   `<div class="space-y-4">${resultsHtml}</div>`;
+        }
+    </script>
+</head>
+
+<body class="text-gray-800 antialiased">
+
+    <!-- Header / Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg border-b border-blood-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="text-2xl font-extrabold text-blood-red flex items-center">
+                    <span class="w-8 h-8 mr-2" data-lucide="droplet"></span>
+                    BloodLife
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8 font-semibold">
+                    <a href="javascript:void(0)" onclick="smoothScroll('home')" class="text-gray-600 hover:text-blood-red transition duration-150">Home</a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('process')" class="text-gray-600 hover:text-blood-red transition duration-150">Process</a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('eligibility')" class="text-gray-600 hover:text-blood-red transition duration-150">Eligibility</a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="text-gray-600 hover:text-blood-red transition duration-150">Find a Center</a>
+                </nav>
+
+                <!-- CTA Button -->
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="hidden md:block px-4 py-2 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 shadow-lg shadow-blood-light/50">
+                    Donate Today
+                </a>
+
+                <!-- Mobile Menu Button -->
+                <button type="button" onclick="toggleMenu()" class="md:hidden text-gray-500 hover:text-blood-red focus:outline-none focus:ring-2 focus:ring-blood-red rounded-md p-2">
+                    <span class="w-6 h-6" data-lucide="menu"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-blood-light">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col items-center">
+                <a href="javascript:void(0)" onclick="smoothScroll('home')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Home</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('process')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Process</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('eligibility')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Eligibility</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-blood-light w-full text-center">Find a Center</a>
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="mt-2 w-1/2 px-4 py-2 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 text-center">
+                    Donate Now
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-bg py-24 sm:py-32 lg:py-40 bg-blood-red/80 relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-6 drop-shadow-lg">
+                    Your <span>Donation</span> is a <span class="text-yellow-300">Lifeline.</span>
+                </h1>
+                <p class="text-xl sm:text-2xl text-white font-light mb-10 max-w-3xl mx-auto drop-shadow-md">
+                    Every minute, someone needs blood. Join the movement and make an immediate impact on lives in your community.
+                </p>
+                <div class="flex justify-center space-x-4">
+                    <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="px-8 py-4 bg-white text-blood-red font-extrabold text-lg rounded-full shadow-2xl hover:bg-gray-100 transform hover:scale-105 transition duration-300 ease-in-out">
+                        Find a Donor Center
+                    </a>
+                    <a href="javascript:void(0)" onclick="smoothScroll('process')" class="hidden sm:inline-block px-8 py-4 bg-transparent border-2 border-white text-white font-bold text-lg rounded-full shadow-2xl hover:bg-white hover:text-blood-red transform hover:scale-105 transition duration-300 ease-in-out">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+            <!-- Background overlay for contrast -->
+            <div class="absolute inset-0 bg-blood-red opacity-60"></div>
+        </section>
+
+        <!-- Why Donate Section -->
+        <section class="py-16 sm:py-24 bg-blood-light" id="process">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-4">The Impact of Your Gift</h2>
+                <p class="text-xl text-gray-600 mb-12 max-w-4xl mx-auto">
+                    A single pint of blood can save up to three lives. Discover how easy it is to be a hero.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Card 1 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border-t-4 border-blood-red">
+                        <div class="w-12 h-12 text-blood-red mx-auto mb-4" data-lucide="heart"></div>
+                        <h3 class="text-xl font-bold mb-3 text-blood-red">Save Lives</h3>
+                        <p class="text-gray-600">Blood is essential for surgeries, trauma care, and treating chronic illnesses like sickle cell anemia.</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border-t-4 border-blood-red">
+                        <div class="w-12 h-12 text-blood-red mx-auto mb-4" data-lucide="check-circle"></div>
+                        <h3 class="text-xl font-bold mb-3 text-blood-red">Simple Process</h3>
+                        <p class="text-gray-600">The entire process, from registration to post-donation refreshments, typically takes less than an hour.</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border-t-4 border-blood-red">
+                        <div class="w-12 h-12 text-blood-red mx-auto mb-4" data-lucide="refresh-cw"></div>
+                        <h3 class="text-xl font-bold mb-3 text-blood-red">Fast Recovery</h3>
+                        <p class="text-gray-600">Your body quickly replaces the donated blood volume. You'll feel great knowing you helped.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Donor Eligibility Section -->
+        <section class="py-16 sm:py-24" id="eligibility">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+                    <div class="mb-10 lg:mb-0">
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-blood-red mb-4">Are You Eligible to Donate?</h2>
+                        <p class="text-xl text-gray-600 mb-8">
+                            Most healthy people are eligible to donate. Check the basic requirements below, but always consult with a donor specialist.
+                        </p>
+                        <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="inline-block px-6 py-3 bg-blood-red text-white font-bold rounded-full hover:bg-red-700 transition duration-300 shadow-md">
+                            Check Local Requirements
+                        </a>
+                    </div>
+                    
+                    <!-- Eligibility List -->
+                    <div class="bg-white p-8 rounded-2xl shadow-2xl space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <span class="w-6 h-6 flex-shrink-0 text-green-500 mt-1" data-lucide="user-check"></span>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Age & Weight</h4>
+                                <p class="text-gray-600">You must be at least 16 years old (with parental consent in some areas) and weigh at least 110 lbs (50 kg).</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4">
+                            <span class="w-6 h-6 flex-shrink-0 text-green-500 mt-1" data-lucide="heart-pulse"></span>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Good Health</h4>
+                                <p class="text-gray-600">You must feel generally well, be free from cold or flu symptoms, and have a non-low hemoglobin level.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <span class="w-6 h-6 flex-shrink-0 text-green-500 mt-1" data-lucide="calendar"></span>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Time Between Donations</h4>
+                                <p class="text-gray-600">Whole blood donors must wait a minimum of 56 days between donations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Find a Center Section (Main CTA) -->
+        <section class="py-16 sm:py-24 bg-gray-50 border-t border-blood-light" id="centers">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-4">Find a Donor Center Near You</h2>
+                <p class="text-xl text-gray-600 mb-10">
+                    Enter your location to instantly find available donation centers and schedule your appointment.
+                </p>
+
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-2xl border-2 border-blood-red/30">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <!-- Location Input -->
+                        <input type="text" id="location-input" placeholder="Enter Zip Code or City" class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blood-red focus:border-blood-red transition" />
+                        
+                        <!-- Blood Type Select -->
+                        <select id="blood-type-select" class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blood-red focus:border-blood-red transition">
+                            <option value="All">All Blood Types</option>
+                            <option value="O+">O+ (Most Common)</option>
+                            <option value="O-">O- (Universal Donor)</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB- (Universal Recipient)</option>
+                        </select>
+
+                        <!-- Search Button -->
+                        <button onclick="searchCenters()" class="w-full p-4 bg-blood-red text-white font-extrabold rounded-xl hover:bg-red-700 transition duration-300 shadow-lg transform hover:scale-[1.01]">
+                            Search Centers
+                        </button>
+                    </div>
+                    
+                    <!-- Message Box for Feedback -->
+                    <div id="message-box" class="mb-4 text-left"></div>
+
+                    <!-- Search Results -->
+                    <div id="search-results" class="mt-8 text-left space-y-4">
+                        <!-- Results will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CTA Banner -->
+        <section class="bg-blood-red py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-white mb-4 md:mb-0">
+                    Ready to make a difference? Schedule your appointment now.
+                </h3>
+                <a href="javascript:void(0)" onclick="smoothScroll('centers')" class="px-8 py-3 bg-white text-blood-red font-extrabold rounded-full shadow-lg hover:bg-gray-100 transition duration-300 transform hover:scale-105">
+                    Find Appointment
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            
+            <!-- Logo/Mission -->
+            <div class="col-span-2 md:col-span-1">
+                <a href="#" class="text-xl font-extrabold text-blood-red flex items-center mb-4">
+                    <span class="w-6 h-6 mr-2" data-lucide="droplet"></span>
+                    BloodLife
+                </a>
+                <p class="text-gray-400 text-sm">Dedicated to connecting life-saving donors with those in need.</p>
+            </div>
+
+            <!-- Quick Links -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-blood-light">Quick Links</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="javascript:void(0)" onclick="smoothScroll('centers')" class="hover:text-white transition">Donate</a></li>
+                    <li><a href="javascript:void(0)" onclick="smoothScroll('eligibility')" class="hover:text-white transition">Eligibility Quiz</a></li>
+                    <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+                    <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-blood-light">Contact Us</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li class="flex items-center"><span class="w-4 h-4 mr-2" data-lucide="mail"></span> info@bloodlife.org</li>
+                    <li class="flex items-center"><span class="w-4 h-4 mr-2" data-lucide="phone"></span> (800) 555-BLOOD</li>
+                    <li class="flex items-center"><span class="w-4 h-4 mr-2" data-lucide="map-pin"></span> 1 Donor Way, Health City</li>
+                </ul>
+            </div>
+
+            <!-- Social/Newsletter (Placeholder) -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-blood-light">Stay Connected</h4>
+                <p class="text-gray-400 text-sm mb-4">Follow us on social media for updates and drives.</p>
+                <div class="flex space-x-3 text-white">
+                    <a href="#" class="hover:text-blood-red transition"><span class="w-6 h-6" data-lucide="facebook"></span></a>
+                    <a href="#" class="hover:text-blood-red transition"><span class="w-6 h-6" data-lucide="instagram"></span></a>
+                    <a href="#" class="hover:text-blood-red transition"><span class="w-6 h-6" data-lucide="twitter"></span></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 border-t border-gray-700 pt-8 text-center text-sm text-gray-500">
+            &copy; 2024 BloodLife Organization. All rights reserved.
+        </div>
+    </footer>
+    
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
